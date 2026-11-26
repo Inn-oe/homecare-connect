@@ -540,10 +540,11 @@ function catFrom(c) {
   return prices.length ? `From ${money(Math.min(...prices))}` : 'Free quote';
 }
 
+const CAT_PHOTOS = ['lawn', 'yard', 'trees', 'fumigation', 'cleaning', 'construction', 'property', 'cctv', 'maids']; // categories that have a photo in public/img/cat
 function catGrid(base) {
   return `<div class="svc-grid">${S.catalog.filter((c) => c.services.length).map((c) => `
     <a class="svc-card" href="#/${base}/${c.id}">
-      ${catIcon(c.id, 48)}
+      <span class="svc-photo ${CAT_PHOTOS.includes(c.id) ? '' : 'empty'}" style="--photo:url(img/cat/${c.id}.jpg)">${icon(CAT_STYLE[c.id]?.[0] || 'tag', 44)}</span>
       <span class="body"><strong>${esc(c.name)}</strong><span class="desc">${esc(CAT_BLURB[c.id] || `${c.services.length} services`)}</span></span>
       <span class="foot"><span class="from">${catFrom(c)}</span><span class="go">${icon('arrow', 16)}</span></span>
     </a>`).join('')}</div>`;
@@ -858,12 +859,15 @@ const H = {
     const hour = new Date().getHours();
     const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
     return `
-      <div class="welcome">
-        <h1>${greet}, ${esc(firstName(S.user.name))}</h1>
-        <p>What can we help you with today?</p>
-        <div class="hero-search">${icon('search', 20)}
-          <input type="search" data-search aria-label="Search services" placeholder="Search e.g. grass cutting, builders' clean, bedbugs, maid…"></div>
-        ${popularChips()}
+      <div class="welcome" style="--photo:url(img/banner.jpg)">
+        <div class="welcome-copy">
+          <h1>${greet}, ${esc(firstName(S.user.name))} <span class="wave" aria-hidden="true">👋</span></h1>
+          <p>What can we take care of today?</p>
+          <div class="hero-search">${icon('search', 20)}
+            <input type="search" data-search aria-label="Search services" placeholder="Search cleaning, gardens, pest control…">
+            <button class="btn gold" type="button" data-act="find">Find a service</button></div>
+          ${popularChips()}
+        </div>
       </div>
       <div id="search-results"></div>
       ${active.length ? `
@@ -872,10 +876,15 @@ const H = {
           <div class="list">${active.map((b) => bookingRow(b, `bookings/${b.id}`)).join('')}</div>
         </section>` : ''}
       <section class="section" id="categories">
-        <div class="section-title"><h2>Services</h2></div>
+        <div class="section-title"><div><h2 class="big">Services for your home</h2><p class="muted small" style="margin:2px 0 0">Choose a service to see options and book.</p></div></div>
         ${catGrid('services')}
       </section>
-      <p class="footer">Need help? ${supportLink('WhatsApp us')} or call ${esc(fmtPhone(S.config.supportPhone))}</p>`;
+      <div class="help-band">
+        <span class="wa-ic">${icon('chat', 34)}</span>
+        <div><strong>Not sure which service you need?</strong><span>Our team can help you choose. Call ${esc(fmtPhone(S.config.supportPhone))} or message us.</span></div>
+        <a class="btn primary" href="${waHref(S.config.supportPhone, `Hi ${S.config.company}, I need help choosing a service`)}" target="_blank" rel="noopener">${icon('chat', 18)} WhatsApp us</a>
+      </div>
+      <p class="tagline"><i></i>Your home. Our helping hands.<i></i></p>`;
   },
 
   category(id) {
@@ -1534,12 +1543,13 @@ const A = {
       .filter((b) => ['offered', 'accepted', 'en_route', 'in_progress', 'confirmed'].includes(b.status) && new Date(b.scheduled_for) - Date.now() < 2 * 864e5)
       .sort((a, z) => a.scheduled_for.localeCompare(z.scheduled_for));
     return `
-      <div class="page-head"><h1>Dashboard</h1><span class="muted small">Updates automatically</span></div>
+      <div class="admin-banner">
+        <div><h1>Operations dashboard</h1><p>${esc(S.config.company)} · updates automatically</p></div>
+        <span class="pulse">${attention.reduce((t, a) => t + a[2], 0)} need attention</span>
+      </div>
       <div class="stats">
-        <div class="card stat"><div class="value">${money(s.revenue)}</div><div class="label">Revenue (paid jobs)</div></div>
-        <div class="card stat"><div class="value">${money(s.commission)}</div><div class="label">Company commission</div></div>
-        <div class="card stat"><div class="value">${s.providers.active || 0}</div><div class="label">Active partners</div></div>
-        <div class="card stat"><div class="value">${s.homeowners}</div><div class="label">Customers</div></div>
+        ${[['cash', money(s.revenue), 'Revenue (paid jobs)'], ['tag', money(s.commission), 'Company commission'], ['users', s.providers.active || 0, 'Active partners'], ['user', s.homeowners, 'Customers']]
+          .map(([ic, v, l]) => `<div class="card stat"><span class="stat-ic">${icon(ic, 20)}</span><div class="value">${v}</div><div class="label">${l}</div></div>`).join('')}
       </div>
       <section class="section">
         <div class="section-title"><h2>Needs your attention</h2></div>
@@ -1804,7 +1814,7 @@ const CLICKS = {
   'wa-clear': () => { S.wa.log = []; $('#wa-log').innerHTML = waLogHtml(); },
   find: () => {
     const q = $("[data-search]")?.value.trim();
-    if (q) searchServices(q); else document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+    if (q) searchServices(q); else (document.getElementById('services') || document.getElementById('categories'))?.scrollIntoView({ behavior: "smooth" });
   },
   scroll: (el) => document.getElementById(el.dataset.target)?.scrollIntoView({ behavior: 'smooth' }),
   'close-modal': closeModal,
