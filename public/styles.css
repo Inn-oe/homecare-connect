@@ -714,3 +714,9 @@ details.svc form { padding: 4px 16px 16px; }
 .hero-photo .ph-icon, .ph-card .ph svg { display: none; }
 .hero-photo { background-position: center top, center, center; }
 .ph-card .ph { background-position: center 30%, center; }
+
+/* Brand logo */
+.logo-img { display: block; height: 46px; width: auto; }
+.logo.on-dark { background: #fff; padding: 8px 14px; border-radius: 12px; width: fit-content; }
+.logo.on-dark .logo-img { height: 36px; }
+@media (max-width: 760px) { .landing-header .logo-img { height: 32px; } }

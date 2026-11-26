@@ -207,7 +207,7 @@ const CAT_KEYWORDS = {
   cctv: 'camera cameras security dvr alarm',
   maids: 'maid helper domestic worker nanny housekeeper housegirl',
 };
-const logoMark = () => `<span class="logo-mark">${icon('home', 20)}</span>`;
+const logoImg = () => `<img class="logo-img" src="img/logo.png" alt="${esc(S.config.company)}" width="140" height="44">`;
 
 // ---------------------------------------------------------------------------
 // Domain helpers
@@ -386,7 +386,7 @@ function renderShell() {
     `<a href="#/${path}" data-nav="${path}">${icon(ic, size)}<span>${label}</span><span class="badge hidden" data-badge="${path}"></span></a>`;
   $('#app').innerHTML = `
     <header class="header">
-      <a class="logo" href="#/">${logoMark()}<span>${esc(S.config.company)}</span></a>
+      <a class="logo" href="#/" aria-label="${esc(S.config.company)}">${logoImg()}</a>
       <nav class="topnav">${items.map(link('', 18)).join('')}</nav>
       <div class="me"><span class="only-desktop">${esc(S.user.name)}</span><a class="avatar" href="#/account" title="Account">${initials(S.user.name)}</a></div>
     </header>
@@ -522,7 +522,7 @@ function renderPublic([page = '', id]) {
   const sections = [['services', 'Services'], ['why', 'Why us'], ['how', 'How it works'], ['areas', 'Areas'], ['faq', 'FAQ']];
   $('#app').innerHTML = `
     <header class="header landing-header">
-      <a class="logo" href="#/">${logoMark()}<span>${esc(S.config.company)}</span></a>
+      <a class="logo" href="#/" aria-label="${esc(S.config.company)}">${logoImg()}</a>
       ${landing ? `<nav class="landing-nav">${sections.map(([target, label]) =>
         `<a href="#/" data-act="scroll" data-target="${target}">${label}</a>`).join('')}<a href="#/partner">Become a partner</a></nav>` : ''}
       <div class="me">
@@ -698,7 +698,7 @@ function landingPage() {
 
     <footer class="site-footer"><div class="wrap">
       <div class="cols">
-        <div><a class="logo" href="#/">${logoMark()}<span>${company}</span></a>
+        <div><a class="logo on-dark" href="#/" aria-label="${company}">${logoImg()}</a>
           <p style="max-width:300px">Vetted home service professionals for homes and businesses across Zimbabwe.</p></div>
         <div><h4>Services</h4>${S.catalog.map((c) => `<a href="#/services/${c.id}">${esc(c.name)}</a>`).join('')}</div>
         <div><h4>Company</h4>
