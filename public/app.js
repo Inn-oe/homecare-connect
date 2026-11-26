@@ -156,6 +156,8 @@ const ICONS = {
   camera: '<path d="M2.5 7.5 15 4l2 6-12.5 3.5z"/><path d="m17 8 4-1v5l-3.5 1M9 12.5V17H4M4 15v4"/>',
   maid: '<circle cx="12" cy="5.5" r="2.8"/><path d="M8.5 11h7l2 10h-11z"/><path d="M10 11l2 3 2-3"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
+  layers: '<path d="M12 3 2 8.5 12 14l10-5.5z"/><path d="m2 13 10 5.5L22 13"/>',
   hardhat: '<path d="M2 18h20"/><path d="M4 18v-3a8 8 0 0 1 16 0v3"/><path d="M10 7.3V5h4v2.3"/><path d="M10 7v5M14 7v5"/>',
 };
 const icon = (name, size = 20) =>
@@ -168,6 +170,8 @@ const CAT_STYLE = {
   fumigation: ['bug', '#fdecea', '#b42318'],
   cleaning: ['sparkle', '#e6effb', '#1b5aa6'],
   construction: ['hardhat', '#fff0dc', '#b45309'],
+  decor: ['palette', '#f6ebfb', '#8a2fa8'],
+  cladding: ['layers', '#ece8e1', '#5b4a32'],
   property: ['key', '#e0f2f4', '#0e6674'],
   cctv: ['camera', '#ecebfb', '#4636a3'],
   maids: ['maid', '#fbeaf3', '#a3326b'],
@@ -184,6 +188,8 @@ const CAT_BLURB = {
   fumigation: 'Cockroaches, bedbugs, rodents, mosquitoes and termites.',
   cleaning: 'Deep cleans, move-in cleans, carpets, sofas and mattresses.',
   construction: "Builders' dust, cement and paint cleared so you can move in.",
+  decor: 'Interior decorating, painting, curtains, ceilings and styling.',
+  cladding: 'Exterior and interior wall cladding, supplied and fitted.',
   property: 'Registered agents who find rentals, show properties and list yours.',
   cctv: 'Camera systems installed and repaired, with phone viewing.',
   maids: 'Vetted day maids, live-in maids, nannies and housekeepers.',
@@ -195,6 +201,8 @@ const CAT_KEYWORDS = {
   fumigation: 'pests pest insects cockroaches rats mice mosquitoes bed bugs spray',
   cleaning: 'cleaner clean wash couch upholstery spring',
   construction: 'builders builder building after construction renovation renovations new house handover dust cement paint site',
+  decor: 'interior design designer decorating decorator paint painting wallpaper curtains blinds ceiling gypsum lighting styling',
+  cladding: 'cladding clad wall walls exterior interior stone brick tile tiles wood timber wpc pvc panel panels facade',
   property: 'agent agents estate rent rental renting house flat apartment room cottage lease landlord tenant tenants property buy sell sale viewing',
   cctv: 'camera cameras security dvr alarm',
   maids: 'maid helper domestic worker nanny housekeeper housegirl',
@@ -541,6 +549,24 @@ function catGrid(base) {
     </a>`).join('')}</div>`;
 }
 
+// Category tiles with a photo. Drop JPGs named after the category id into public/img/ (e.g. cleaning.jpg);
+// until then the tile shows a green placeholder with the service icon.
+const PHOTO_TILES = [["cleaning", "Home cleaning"], ["construction", "Post-construction cleaning"], ["lawn", "Garden & grass cutting"], ["fumigation", "Pest control"], ["cctv", "CCTV installation"], ["maids", "Maids & housekeeping"]];
+function photoGrid() {
+  const have = (id) => S.catalog.some((c) => c.id === id && c.services.length);
+  const tiles = PHOTO_TILES.filter(([id]) => have(id));
+  const more = S.catalog.filter((c) => c.services.length && !tiles.some(([id]) => id === c.id));
+  return `<div class="photo-grid">${tiles.map(([id, label]) => `
+    <a class="ph-card" href="#/services/${id}">
+      <span class="ph" style="--photo:url(img/${id}.jpg)">${icon(CAT_STYLE[id][0], 44)}</span>
+      <span class="cap">${catIcon(id, 32)}<strong>${esc(label)}</strong></span>
+    </a>`).join("")}</div>
+    <div class="more-row">
+      <a class="btn primary" href="#/signup">View services ${icon("arrow", 16)}</a>
+      ${more.map((c) => `<a class="more-chip" href="#/services/${c.id}">${catIcon(c.id, 26)}${esc(c.name)}</a>`).join("")}
+    </div>`;
+}
+
 const POPULAR = ['Post-construction clean (new house)', 'Grass cutting', 'Home deep cleaning', 'Bedbug treatment', 'Day maid (one-off help)'];
 function popularChips() {
   const hits = POPULAR.map((name) => allServices().find((s) => s.name === name)).filter(Boolean);
@@ -580,52 +606,35 @@ function landingPage() {
   return `
     <section class="hero">
       <div class="wrap hero-grid">
-        <div>
-          <span class="eyebrow"><i></i> Now booking in ${towns.length} towns across Zimbabwe</span>
-          <h1>Home services you can <em>trust</em>, booked in minutes.</h1>
-          <p class="lead">Cleaning, post-construction clean-ups, gardens, fumigation, CCTV and vetted house maids. Clear prices in USD, checked professionals, and you can follow every job from your phone.</p>
-          <div class="hero-search">${icon('search', 20)}
-            <input type="search" data-search aria-label="Search services" placeholder="What do you need done? e.g. builders' clean, bedbugs"></div>
-          <div id="search-results" class="hero-results"></div>
-          ${popularChips()}
-          <div class="btn-row">
-            <a class="btn lg light" href="#/signup">Book a service ${icon('arrow', 18)}</a>
-            <a class="btn lg outline" href="${wa}" target="_blank" rel="noopener">${icon('chat', 18)} Book on WhatsApp</a>
+        <div class="hero-copy">
+          <h1>A cared-for home. <span>Without the hassle.</span></h1>
+          <p class="lead">Cleaning, gardens, pest control and more. Book home services in Zimbabwe, with prices shown upfront.</p>
+          <div class="hero-card">
+            <div class="hero-search">${icon('search', 20)}
+              <input type="search" data-search aria-label="Search services" placeholder="What do you need done?">
+              <button class="btn primary" type="button" data-act="find">Find a service</button></div>
+            <div id="search-results" class="hero-results"></div>
+            ${popularChips()}
           </div>
-          <div class="trust">
-            <span>${icon('shield', 18)} ID & police-checked partners</span>
-            <span>${icon('tag', 18)} Prices shown upfront</span>
-            <span>${icon('cash', 18)} EcoCash, InnBucks or cash</span>
-          </div>
+          <a class="btn wa-outline" href="${wa}" target="_blank" rel="noopener">${icon('chat', 18)} WhatsApp us</a>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="mock">
-            <span class="mock-tag">Example booking</span>
-            <div class="hero-status">${catIcon(build ? 'construction' : 'cleaning', 48)}
-              <div style="flex:1;min-width:0"><strong>${build ? 'Post-construction clean' : 'Home deep cleaning'}</strong>
-                <div class="muted small">Tomorrow, 9:00 am · Borrowdale</div><span class="pill blue">On the way</span></div></div>
-            <div class="track-steps">${step('done')}Booked</div>${step('done')}Assigned</div>${step('current')}On the way</div>${step('')}Working</div>${step('')}Done</div></div>
-            <div class="mock-person"><span class="avatar">TM</span>
-              <div><strong>Tendai M.</strong><div class="small"><span class="stars-inline">★ 4.9</span> <span class="muted">· Team of 4</span></div></div>
-              <span class="mock-btn">${icon('phone', 16)}</span><span class="mock-btn wa">${icon('chat', 16)}</span></div>
-          </div>
+        <div class="hero-photo" style="--photo:url(img/hero.jpg)" aria-hidden="true">
+          <span class="ph-icon">${icon('sparkle', 120)}</span>
           <div class="float f1">${icon('shield', 18)}<div><strong>ID & police checked</strong><span>Verified by our team</span></div></div>
-          <div class="float f2">${icon('check', 18)}<div><strong>Payment received</strong><span>EcoCash · ref HC1042</span></div></div>
+          <div class="float f2">${icon('check', 18)}<div><strong>Job done</strong><span>Rated by you</span></div></div>
         </div>
       </div>
     </section>
 
-    <div class="strip"><div class="wrap">
-      <div class="item"><b>${S.catalog.length}</b><span>service categories</span></div>
-      <div class="item"><b>${allServices().length}</b><span>services you can book</span></div>
-      <div class="item"><b>${zones.length}</b><span>areas covered</span></div>
-      <div class="item"><b>7 days</b><span>a week, from 7 am</span></div>
+    <div class="trustbar"><div class="wrap">
+      <span>${icon('tag', 22)} See prices before booking</span>
+      <span>${icon('calendar', 22)} Track your job</span>
+      <span>${icon('chat', 22)} Get help on WhatsApp</span>
     </div></div>
 
     <section class="band" id="services"><div class="wrap">
-      <div class="band-head"><span class="eyebrow">Our services</span><h2>What do you need done?</h2>
-        <p>Choose a category to see every option and its price. No account needed to browse.</p></div>
-      ${catGrid('services')}
+      <div class="band-head"><h2 class="underlined">One home. Every helping hand.</h2></div>
+      ${photoGrid()}
     </div></section>
 
     ${build ? `<section class="band" style="padding-top:0"><div class="wrap"><div class="feature">
@@ -679,6 +688,12 @@ function landingPage() {
       <div><h2>Do you clean, garden, fumigate or install CCTV?</h2>
         <p>Join ${company} as a partner. Choose your services and areas, get job offers on your phone and be paid for every job you finish.</p></div>
       <a class="btn primary lg" href="#/partner">Apply as a partner ${icon('arrow', 18)}</a>
+    </div></div></section>
+
+    <section class="band" style="padding-top:0"><div class="wrap"><div class="cta-band">
+      <h2>Your next free weekend starts here.</h2>
+      <div class="btn-row"><a class="btn light lg" href="#/signup">Book a service</a>
+        <a class="btn outline lg" href="${wa}" target="_blank" rel="noopener">${icon("chat", 18)} WhatsApp us</a></div>
     </div></div></section>
 
     <footer class="site-footer"><div class="wrap">
@@ -1787,6 +1802,10 @@ const CLICKS = {
   logout,
   reload: () => route(),
   'wa-clear': () => { S.wa.log = []; $('#wa-log').innerHTML = waLogHtml(); },
+  find: () => {
+    const q = $("[data-search]")?.value.trim();
+    if (q) searchServices(q); else document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+  },
   scroll: (el) => document.getElementById(el.dataset.target)?.scrollIntoView({ behavior: 'smooth' }),
   'close-modal': closeModal,
   dialog(el) {
