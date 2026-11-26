@@ -710,3 +710,7 @@ details.svc form { padding: 4px 16px 16px; }
   .landing .hero-grid { grid-template-columns: minmax(0, 1fr); }
   .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Real photos now ship in public/img, so the placeholder icons stay hidden. */
+.hero-photo .ph-icon, .ph-card .ph svg { display: none; }
+.hero-photo { background-position: center top, center, center; }
+.ph-card .ph { background-position: center 30%, center; }
